@@ -1,0 +1,44 @@
+name: Deploy GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/configure-pages@v5
+        with:
+          enablement: true
+      - name: Prepare site from zip
+        run: |
+          mkdir -p site extracted
+          unzip -q -o html-generator-tools.zip -d extracted
+          rm -rf extracted/__MACOSX
+          cp -a extracted/. site/
+          if [ ! -f site/index.html ]; then
+            rel=$(cd site && find . -name index.html -printf '%d %p\n' | sort -n | head -n 1 | cut -d' ' -f2- | sed 's|^\./||')
+            if [ -n "$rel" ]; then printf '<!doctype html><meta http-equiv="refresh" content="0; url=%s"><a href="%s">Open</a>' "$rel" "$rel" > site/index.html; fi
+          fi
+          if [ ! -f site/index.html ]; then printf '<!doctype html><title>html-generator-tools</title><h1>html-generator-tools</h1>' > site/index.html; fi
+          ls -R site | head -n 200
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+      - id: deployment
+        uses: actions/deploy-pages@v4
