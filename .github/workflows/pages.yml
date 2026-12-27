@@ -31,6 +31,7 @@ jobs:
           unzip -q -o html-generator-tools.zip -d extracted
           rm -rf extracted/__MACOSX
           cp -a extracted/. site/
+          cp -a google23948f65908bc3e6.html site/
           if [ ! -f site/index.html ]; then
             rel=$(cd site && find . -name index.html -printf '%d %p\n' | sort -n | head -n 1 | cut -d' ' -f2- | sed 's|^\./||')
             if [ -n "$rel" ]; then printf '<!doctype html><meta http-equiv="refresh" content="0; url=%s"><a href="%s">Open</a>' "$rel" "$rel" > site/index.html; fi
